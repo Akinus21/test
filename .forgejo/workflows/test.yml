@@ -15,7 +15,8 @@ jobs:
       - name: Try to reach OpenCode
         run: |
           echo "Trying curl..."
-          curl -s -u "$OPENCODE_USER:$OPENCODE_SERVER_PASSWORD" \
+          curl -v -w "\nHTTP_STATUS=%{http_code}\n" \
+            -u "$OPENCODE_USER:$OPENCODE_SERVER_PASSWORD" \
             -X POST http://10.200.200.3:4000/session \
             -H 'Content-Type: application/json' \
-            -d '{"title":"Test"}' || echo "CURL FAILED"
+            -d '{"title":"Test"}' || echo "CURL FAILED (connection-level)"
