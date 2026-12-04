@@ -1,0 +1,30 @@
+name: copy-forgejo-images
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install crane
+        run: |
+          curl -sL https://github.com/google/go-containerregistry/releases/download/v0.22.1/go-containerregistry_Linux_x86_64.tar.gz | tar -xz -C /usr/local/bin crane
+          crane version
+
+      - name: Log in to ghcr.io
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | crane auth login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Copy images from Forgejo
+        run: |
+          set -e
+          copy() { echo "== $1:$2 =="; crane copy "forge.akinus21.com/akinus/$1:$2" "ghcr.io/akinus21/$1:$2"; }
+          copy rivet latest
+          for v in 0.0.228 0.0.229 0.0.230 0.0.232 0.0.233 0.0.234 0.0.235 latest; do copy corten-patina "$v"; done
+          for v in 0.0.229 0.0.230 0.0.232 0.0.233 0.0.234 0.0.235 latest; do copy corten-ninep "$v"; done
+          copy document-service latest
+          copy knowledge-service latest
