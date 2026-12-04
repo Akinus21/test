@@ -23,14 +23,12 @@ jobs:
         run: |
           FAILED=""
           copy() { echo "== $1:$2 =="; if crane copy "forge.akinus21.com/akinus/$1:$2" "ghcr.io/akinus21/$1:$2"; then echo "OK $1:$2"; else echo "FAILED $1:$2"; FAILED="$FAILED $1:$2"; fi; }
-          copy corten-ninep 0.0.234
-          sleep 10
-          copy corten-ninep 0.0.235
-          sleep 10
-          copy corten-ninep latest
-          sleep 10
+          copy rivet latest
+          sleep 5
+          for v in 0.0.228 0.0.229 0.0.230 0.0.232 0.0.233 0.0.234 0.0.235 latest; do copy corten-patina "$v"; sleep 5; done
+          for v in 0.0.229 0.0.230 0.0.232 0.0.233 0.0.234 0.0.235 latest; do copy corten-ninep "$v"; sleep 5; done
           copy document-service latest
-          sleep 10
+          sleep 5
           copy knowledge-service latest
           echo "==== SUMMARY ===="
           if [ -n "$FAILED" ]; then echo "Failed tags:$FAILED"; else echo "All tags copied"; fi
